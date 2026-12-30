@@ -1,3 +1,3 @@
-# competency_test_application
+# competency-test
 
-A new Flutter project.
+Flutter competency test application.
