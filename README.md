@@ -5,9 +5,8 @@ The screen resolution for the application is 376 x 812 running on Edge Web Devel
 ## Screenshots
 Here are the following documentation for the application
 
-![](assets/images/1.png)
-
-![](assets/images/2.png)
-
-![](assets/images/3.png)
-![](assets/images/4.png)
+<p align="center">
+  <img src="images/home-screen.png" width="250">
+  <img src="images/user-list.png" width="250">
+  <img src="images/user-detail.png" width="250">
+</p>
