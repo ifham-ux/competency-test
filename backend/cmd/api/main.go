@@ -32,6 +32,22 @@ func main() {
 
 	mux := http.NewServeMux()
 
+	mux.HandleFunc("/", func(
+		w http.ResponseWriter,
+		r *http.Request,
+	) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{
+			"status": "ok",
+			"message": "Competency API is running"
+		}`))
+	})
+
 	mux.HandleFunc("/api/users", userHandler.GetUsers)
 
 	mux.HandleFunc("/api/health", func(

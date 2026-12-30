@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../services/user_service.dart';
-import '../models/user.dart';
-
+import '../providers/user_provider.dart';
 import '../widgets/user_list.dart';
 
 class ThirdScreen extends StatefulWidget {
@@ -13,78 +12,25 @@ class ThirdScreen extends StatefulWidget {
 }
 
 class _ThirdScreen extends State<ThirdScreen> {
-  final UserService userService = UserService();
   final ScrollController scrollController = ScrollController();
-
-  List<User> users = [];
-  int currentPage = 1;
-  final int perPage = 10;
-
-  bool isLoading = false;
-  bool isLoadingMore = false;
-  bool hasMore = true;
 
   @override
   void initState() {
     super.initState();
-
     scrollController.addListener(onScroll);
-    loadUsers();
-  }
-
-  Future <void> loadUsers() async {
-    if (isLoading || isLoadingMore || !hasMore) return;
-
-    final requestedPage = currentPage;
-
-    setState(() {
-      if (requestedPage == 1) {
-        isLoading = true;
-      } else {
-        isLoadingMore = true;
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<UserProvider>().loadUsers();
     });
-
-    try {
-      final newUsers = await userService.getUsers(
-        page: requestedPage,
-        perPage: perPage,
-      );
-
-      //debugPrint('Requested page: $requestedPage');
-      //debugPrint('Users received: ${newUsers.length}');
-
-      if (!mounted) return;
-
-      setState(() {
-        users.addAll(newUsers);
-        if (newUsers.isEmpty || newUsers.length < perPage) {
-          hasMore = false;
-        } else {
-          currentPage++;
-        }
-
-        isLoading = false;
-        isLoadingMore = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        isLoading = false;
-        isLoadingMore = false;
-      });
-
-      debugPrint('Error loading users: $error');
-    }
   }
 
   void onScroll() {
     if (!scrollController.hasClients) return;
-    final position = scrollController.position;
-
-    if (position.extentAfter < 200 && !isLoading && !isLoadingMore && hasMore) {
-      loadUsers();
+    final provider = context.read<UserProvider>();
+    if (scrollController.position.extentAfter < 200 &&
+        !provider.isLoading &&
+        !provider.isLoadingMore &&
+        provider.hasMore) {
+      provider.loadUsers();
     }
   }
 
@@ -97,6 +43,9 @@ class _ThirdScreen extends State<ThirdScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<UserProvider>();
+    final users = provider.users;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -117,49 +66,57 @@ class _ThirdScreen extends State<ThirdScreen> {
           ),
         ),
       ),
-
-      body: isLoading
-        ? const Center(
-            child: CircularProgressIndicator(),
-          )
-        : users.isEmpty
-            ? const Center(
-                child: Text('No users found'),
-              )
-            : ListView.builder(
-                controller: scrollController,
-                padding: const EdgeInsets.only(
-                  bottom: 64,
-                ),
-
-                itemCount: users.length + (hasMore ? 1 : 0),
-
-                itemBuilder: (context, index) {
-                  // Loading indicator at the bottom
-                  if (index == users.length) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 16
+      body: provider.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : provider.error != null && users.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(provider.error!),
+                      TextButton(
+                        onPressed: () => provider.loadUsers(),
+                        child: const Text('Retry'),
                       ),
-                      child: Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    );
-                  }
+                    ],
+                  ),
+                )
+              : users.isEmpty
+                  ? const Center(child: Text('No users found'))
+                  : ListView.builder(
+                      controller: scrollController,
+                      padding: const EdgeInsets.only(bottom: 64),
+                      itemCount: users.length + (provider.hasMore ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index == users.length) {
+                          if (provider.error != null) {
+                            return Center(
+                              child: TextButton(
+                                onPressed: () => provider.loadUsers(),
+                                child: const Text('Could not load more users. Retry'),
+                              ),
+                            );
+                          }
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 16,
+                            ),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
 
-                  final user = users[index];
-
-                  return UserList(
-                    user: user,
-                    onTap:  () {
-                      Navigator.pop(context, user);
-                    },
-
-                    showDivider: index != users.length - 1,
-                  );
-                },
-              ), 
+                        final user = users[index];
+                        return UserList(
+                          user: user,
+                          onTap: () {
+                            context.read<UserProvider>().selectUser(user);
+                            Navigator.pop(context);
+                          },
+                          showDivider: index != users.length - 1,
+                        );
+                      },
+                    ),
     );
   }
 }

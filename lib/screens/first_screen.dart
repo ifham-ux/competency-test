@@ -91,62 +91,69 @@ class _FirstScreenState extends State<FirstScreen> {
           ),
         ),
         child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/images/add_photo.png',
-                width: 116,
-                height: 116,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      'assets/images/add_photo.png',
+                      width: 116,
+                      height: 116,
+                    ),
+
+                    const SizedBox(height: 50),
+
+                    // text fields
+                    CustomTextField(
+                      controller: nameController,
+                      hintText: 'Name',
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    CustomTextField(
+                      controller: sentenceController,
+                      hintText: 'Palindrome',
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    CustomButton(
+                      onTap: palindromeCheck,
+                      text: "CHECK",
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    CustomButton(
+                      text: 'NEXT',
+                      onTap: () {
+                        final name = nameController.text.trim();
+
+                        if (name.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Please enter your name first'),
+                            ),
+                          );
+
+                          return;
+                        }
+
+                        Navigator.pushNamed(
+                          context,
+                          '/second',
+                          arguments: name,
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-
-              const SizedBox(height: 50),
-
-              // text fields
-              CustomTextField(
-                controller: nameController,
-                hintText: 'Name',
-              ),
-
-              const SizedBox(height: 20),
-
-              CustomTextField(
-                controller: sentenceController,
-                hintText: 'Palindrome',
-              ),
-
-              const SizedBox(height: 40),
-
-              CustomButton(
-                onTap: palindromeCheck,
-                text: "CHECK",
-              ),
-
-              const SizedBox(height: 16),
-
-              CustomButton(
-                text: 'NEXT',
-                onTap: () {
-                  final name = nameController.text.trim();
-
-                  if (name.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter your name first'),
-                      ),
-                    );
-
-                    return;
-                  }
-
-                  Navigator.pushNamed(
-                    context,
-                    '/second',
-                    arguments: name,
-                  );
-                },
-              ),
-            ],
+            ),
           ),
         ),
       ),

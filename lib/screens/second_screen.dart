@@ -1,37 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../models/user.dart';
+import '../providers/user_provider.dart';
 
 import '../widgets/custom_button.dart';
 
-class SecondScreen extends StatefulWidget {
+class SecondScreen extends StatelessWidget {
   const SecondScreen ({super.key});
-
-  @override
-  State<SecondScreen> createState() => _SecondScreenState();
-}
-
-class _SecondScreenState extends State<SecondScreen> {
-
-  User? selectedUser;
-
-  Future<void> chooseUser() async {
-    final User? user = await Navigator.pushNamed<User>(
-      context, '/third',
-    );
-
-    if (!mounted) return;
-
-    if (user != null) {
-      setState(() {
-        selectedUser = user;
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final String name = ModalRoute.of(context)?.settings.arguments as String? ?? '';
+    final selectedUser = context.watch<UserProvider>().selectedUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -104,7 +84,7 @@ class _SecondScreenState extends State<SecondScreen> {
 
             CustomButton(
               text: "Choose a user",
-              onTap: chooseUser,
+              onTap: () => Navigator.pushNamed(context, '/third'),
             ),
 
             SizedBox(height: 30),
