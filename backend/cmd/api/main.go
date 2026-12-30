@@ -46,10 +46,8 @@ func main() {
 
 	handler := middleware.CORSMiddleware(mux)
 
-	// Vercel provides PORT automatically.
 	port := os.Getenv("PORT")
 
-	// Fallback for local development.
 	if port == "" {
 		port = cfg.Port
 	}
