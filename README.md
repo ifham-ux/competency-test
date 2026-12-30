@@ -2,5 +2,5 @@
 
 The screen resolution for the application is 376 x 812 running on Edge Web Developer Tools (for UI testing).
 
-#### Screenshots
+## Screenshots
 Here are the following documentation for the application
